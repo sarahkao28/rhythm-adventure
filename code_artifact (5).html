@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>歡樂節奏大冒險：運動會 ＆ 聖誕節</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入可愛圓體字型 (Zen Maru Gothic + Noto Sans TC) 打造繪本遊戲質感 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      overflow-x: hidden;
+      background-color: #FFFBF2;
+    }
+
+    /* 繪本風微立體卡片 */
+    .storybook-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px -8px rgba(30, 41, 59, 0.10), 0 2px 6px rgba(30, 41, 59, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+    }
+
+    /* 任天堂／積木風高質感立體按鈕（帶頂部微高光） */
+    .btn-switch {
+      position: relative;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.16), inset 0 2px 1px rgba(255, 255, 255, 0.45);
+    }
+    .btn-switch:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.16), inset 0 2px 1px rgba(255, 255, 255, 0.55);
+    }
+    .btn-switch:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    }
+
+    /* 音符玻璃高光立體珠質感 */
+    .note-orb {
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32), inset 0 4px 6px rgba(255, 255, 255, 0.55), inset 0 -4px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    /* 精緻遊戲機台軌道外框 */
+    .taiko-machine {
+      background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+      box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.18);
+    }
+
+    /* 角色與介面動畫 */
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+    @keyframes runHop {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-9px) rotate(3deg); }
+    }
+    @keyframes dashBurst {
+      0% { transform: scale(1) skewX(0deg); }
+      35% { transform: scale(1.22) skewX(-8deg); }
+      100% { transform: scale(1) skewX(0deg); }
+    }
+    @keyframes swayMusic {
+      0%, 100% { transform: rotate(-3.5deg) translateY(0); }
+      50% { transform: rotate(3.5deg) translateY(-6px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      75% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-12px) translateX(0px); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(260px) translateX(18px); opacity: 0; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.88); }
+    }
+    @keyframes beatGlow {
+      0%, 100% { transform: scale(1.05); box-shadow: 0 10px 25px -4px rgba(245, 158, 11, 0.5), 0 0 0 4px rgba(251, 191, 36, 0.85); }
+      50% { transform: scale(1.09); box-shadow: 0 14px 32px -4px rgba(245, 158, 11, 0.65), 0 0 0 10px rgba(251, 191, 36, 0.25); }
+    }
+    @keyframes floatUpFade {
+      0% { transform: translate(-50%, 0) scale(0.85); opacity: 1; }
+      100% { transform: translate(-50%, -52px) scale(1.25); opacity: 0; }
+    }
+    @keyframes ringBurst {
+      0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.95; border-width: 6px; }
+      100% { transform: translate(-50%, -50%) scale(1.85); opacity: 0; border-width: 1px; }
+    }
+
+    .anim-float { animation: floatGentle 2.8s infinite ease-in-out; }
+    .anim-run { animation: runHop 0.52s infinite ease-in-out; }
+    .anim-dash { animation: dashBurst 0.52s ease-out; }
+    .anim-sway { animation: swayMusic 0.88s infinite ease-in-out; }
+    .anim-pop { animation: popIn 0.34s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    .anim-twinkle { animation: twinkle 2.2s infinite ease-in-out; }
+
+    .card-active {
+      border-color: #F59E0B !important;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%) !important;
+      animation: beatGlow 0.72s infinite;
+    }
+
+    .snow-dot {
+      position: absolute;
+      top: -12px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #ffffff 30%, rgba(255,255,255,0) 75%);
+      pointer-events: none;
+      animation: snowFall linear infinite;
+    }
+
+    .judge-float {
+      position: absolute;
+      pointer-events: none;
+      animation: floatUpFade 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 40;
+    }
+
+    .hit-ring {
+      position: absolute;
+      left: 14%;
+      top: 50%;
+      width: 88px;
+      height: 88px;
+      border-radius: 9999px;
+      border-style: solid;
+      pointer-events: none;
+      z-index: 25;
+      animation: ringBurst 0.45s ease-out forwards;
+    }
+
+    /* 首頁柔和波點背景 */
+    .bg-polka {
+      background-color: #FFFBF2;
+      background-image: radial-gradient(rgba(251, 191, 36, 0.22) 2px, transparent 2px);
+      background-size: 28px 28px;
+    }
+
+    /* 跑道白色虛線 */
+    .track-dash {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.75) 55%, rgba(255,255,255,0) 0%);
+      background-position: center;
+      background-size: 52px 4px;
+      background-repeat: repeat-x;
+    }
+
+    /* 終點線棋盤格 */
+    .finish-checker {
+      background-image:
+        linear-gradient(45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e293b 75%),
+        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-polka text-slate-800 flex flex-col">
+
+  <!-- ==================== 視圖一：溫馨繪本風主題選擇首頁 ==================== -->
+  <section id="view-home" class="relative flex-1 flex flex-col items-center justify-center p-5 sm:p-10 overflow-hidden">
+    <!-- 背景柔和光暈裝飾 -->
+    <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-amber-200/45 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-rose-200/45 blur-3xl"></div>
+
+    <div class="relative z-10 max-w-5xl w-full text-center mb-8 sm:mb-10 anim-pop">
+      <div class="inline-flex items-center gap-2 bg-white/90 px-5 py-2 rounded-full shadow-sm border border-amber-200/80 mb-4">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+        <span class="font-bold text-amber-800 text-sm sm:text-base tracking-wider">兒童互動音樂節奏教室</span>
+      </div>
+      <h1 class="text-4xl sm:text-6xl font-black text-slate-800 tracking-tight mb-3 drop-shadow-sm">
+        歡樂節奏大冒險
+      </h1>
+      <p class="text-base sm:text-xl font-bold text-slate-500">
+        點選下方一本故事書，開始今天的音樂冒險吧！
+      </p>
+    </div>
+
+    <!-- 雙主題繪本大卡片 -->
+    <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-7 sm:gap-9 max-w-5xl w-full">
+      <!-- 主題 1：運動會加油版 -->
+      <button onclick="enterTheme('sports')" class="btn-switch group relative overflow-hidden bg-gradient-to-b from-[#7DD3FC] via-[#BAE6FD] to-[#86EFAC] rounded-[2.4rem] p-6 sm:p-7 text-left flex flex-col justify-between cursor-pointer border-4 border-white shadow-xl">
+        <!-- 裝飾太陽與軟雲 -->
+        <div class="pointer-events-none absolute -top-8 -right-8 w-36 h-36 rounded-full bg-amber-200/70 blur-xl"></div>
+        <div class="flex items-center justify-between relative z-10">
+          <span class="bg-white/90 text-sky-800 font-black px-4 py-1.5 rounded-full text-sm shadow-sm">
+            ☀️ 陽光活力賽道
+          </span>
+          <span class="bg-amber-400 text-slate-900 font-black px-3.5 py-1 rounded-full text-xs shadow-sm">
+            開始冒險 ▶
+          </span>
+        </div>
+
+        <div class="flex justify-center items-end gap-1 my-4 h-36 relative z-10">
+          <div id="home-peppa" class="w-28 h-28 sm:w-32 sm:h-32 anim-float group-hover:scale-105 transition-transform"></div>
+          <div id="home-elsa" class="w-28 h-28 sm:w-32 sm:h-32 anim-float group-hover:scale-105 transition-transform" style="animation-delay: 0.35s;"></div>
+          <div id="home-monster" class="w-28 h-28 sm:w-32 sm:h-32 anim-float group-hover:scale-105 transition-transform" style="animation-delay: 0.7s;"></div>
+        </div>
+
+        <div class="bg-white/95 backdrop-blur rounded-[1.6rem] p-4 sm:p-5 shadow-md mt-2 relative z-10">
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-1 flex items-center gap-2">
+            <span>運動會加油版</span>
+          </h2>
+          <p class="text-slate-500 font-bold text-sm sm:text-base">
+            紅綠燈喊加油、三格節奏加油棒 ＋ 熱血太鼓衝刺！
+          </p>
+        </div>
+      </button>
+
+      <!-- 主題 2：聖誕節慶祝版 -->
+      <button onclick="enterTheme('christmas')" class="btn-switch group relative overflow-hidden bg-gradient-to-b from-[#1E1B4B] via-[#1E293B] to-[#064E3B] rounded-[2.4rem] p-6 sm:p-7 text-left flex flex-col justify-between cursor-pointer border-4 border-white shadow-xl">
+        <!-- 裝飾暖黃星光 -->
+        <div class="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-64 h-28 rounded-full bg-amber-300/20 blur-2xl"></div>
+        <div class="flex items-center justify-between relative z-10">
+          <span class="bg-white/15 backdrop-blur text-amber-200 border border-white/20 font-black px-4 py-1.5 rounded-full text-sm">
+            ❄️ 溫馨飄雪夜舞台
+          </span>
+          <span class="bg-rose-500 text-white font-black px-3.5 py-1 rounded-full text-xs shadow-sm">
+            開始冒險 ▶
+          </span>
+        </div>
+
+        <div class="flex justify-center items-end gap-1 my-4 h-36 relative z-10">
+          <div id="home-xmas-peppa" class="w-28 h-28 sm:w-32 sm:h-32 anim-sway group-hover:scale-105 transition-transform"></div>
+          <div id="home-xmas-elsa" class="w-28 h-28 sm:w-32 sm:h-32 anim-sway group-hover:scale-105 transition-transform" style="animation-delay: 0.3s;"></div>
+          <div id="home-xmas-monster" class="w-28 h-28 sm:w-32 sm:h-32 anim-sway group-hover:scale-105 transition-transform" style="animation-delay: 0.6s;"></div>
+        </div>
+
+        <div class="bg-white/95 backdrop-blur rounded-[1.6rem] p-4 sm:p-5 shadow-md mt-2 relative z-10">
+          <h2 class="text-2xl sm:text-3xl font-black text-rose-700 mb-1 flex items-center gap-2">
+            <span>聖誕節慶祝版</span>
+          </h2>
+          <p class="text-slate-500 font-bold text-sm sm:text-base">
+            拍手跺腳身體節奏、三角鐵控拍 ＋ 聖誕樂團大合奏！
+          </p>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 視圖二：遊戲主介面（清爽懸浮導覽 ＋ 練習頁 / 太鼓頁） ==================== -->
+  <section id="view-app" class="hidden flex-1 flex flex-col min-h-screen">
+
+    <!-- 清爽懸浮頂部導覽列 -->
+    <header id="app-header" class="w-full sticky top-0 z-40 px-3 pt-3 sm:px-6">
+      <div class="storybook-card max-w-7xl mx-auto rounded-full px-3 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2">
+        <!-- 左側：回首頁 ＆ 主題名稱 -->
+        <div class="flex items-center gap-2.5">
+          <button onclick="backToHome()" class="btn-switch bg-slate-100 hover:bg-slate-200 text-slate-700 font-black px-3.5 py-1.5 rounded-full text-sm cursor-pointer">
+            ← 首頁
+          </button>
+          <div class="flex items-center gap-1.5 pl-1">
+            <span id="header-theme-icon" class="text-xl sm:text-2xl">🏃‍♂️</span>
+            <h1 id="header-theme-title" class="text-base sm:text-xl font-black text-slate-800 tracking-wide">
+              運動會加油版
+            </h1>
+          </div>
+        </div>
+
+        <!-- 中央：圓潤膠囊模式切換 -->
+        <div class="flex items-center bg-slate-100/90 p-1 rounded-full">
+          <button onclick="switchMainMode('practice')" id="main-tab-practice" class="px-4 sm:px-5 py-1.5 rounded-full font-black text-sm sm:text-base transition-all bg-indigo-600 text-white shadow cursor-pointer">
+            🌱 基礎暖身練習
+          </button>
+          <button onclick="switchMainMode('taiko')" id="main-tab-taiko" class="px-4 sm:px-5 py-1.5 rounded-full font-black text-sm sm:text-base transition-all text-slate-500 hover:text-slate-800 cursor-pointer">
+            🥁 太鼓節奏挑戰
+          </button>
+        </div>
+
+        <!-- 右側：簡潔音訊控制 -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleAudioOption('bgm')" id="btn-toggle-bgm" class="btn-switch bg-amber-100 text-amber-900 font-black px-3.5 py-1.5 rounded-full text-xs sm:text-sm cursor-pointer">
+            🎵 音樂：開
+          </button>
+          <button onclick="toggleAudioOption('sfx')" id="btn-toggle-sfx" class="btn-switch bg-sky-100 text-sky-900 font-black px-3.5 py-1.5 rounded-full text-xs sm:text-sm cursor-pointer">
+            🔊 音效：開
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 模式一：基礎暖身練習頁 ==================== -->
+    <main id="mode-practice" class="flex-1 flex flex-col justify-between max-w-7xl w-full mx-auto p-3 sm:p-5 gap-3.5">
+
+      <!-- 練習子頁籤 ＆ 選手選擇（簡潔柔和卡片） -->
+      <div class="storybook-card rounded-[1.8rem] px-3.5 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+        <!-- 子頁籤切換 -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-slate-100/80 p-1 rounded-full">
+          <button onclick="switchPracticeSub('subA')" id="practice-tab-A" class="px-4 py-1.5 rounded-full font-black text-sm sm:text-base transition-all bg-emerald-500 text-white shadow-sm cursor-pointer">
+            🚦 紅綠燈喊加油
+          </button>
+          <button onclick="switchPracticeSub('subB')" id="practice-tab-B" class="px-4 py-1.5 rounded-full font-black text-sm sm:text-base transition-all text-slate-500 hover:text-slate-800 cursor-pointer">
+            👏 三格節奏加油棒
+          </button>
+          <button onclick="switchPracticeSub('subC')" id="practice-tab-C" class="hidden px-4 py-1.5 rounded-full font-black text-sm sm:text-base transition-all text-slate-500 hover:text-slate-800 cursor-pointer">
+            🦶 獨奏手腳併用
+          </button>
+        </div>
+
+        <!-- 運動會專用：小選手切換 -->
+        <div id="practice-char-picker" class="flex items-center gap-1 bg-amber-50/90 p-1 rounded-full border border-amber-200/70">
+          <span class="text-xs sm:text-sm font-black text-amber-800 pl-2.5 pr-1">選手</span>
+          <button onclick="selectSportsChar('peppa')" id="pchar-peppa" class="px-3 py-1 rounded-full font-black text-xs sm:text-sm bg-pink-500 text-white shadow-sm cursor-pointer">🐷 小豬</button>
+          <button onclick="selectSportsChar('elsa')" id="pchar-elsa" class="px-3 py-1 rounded-full font-black text-xs sm:text-sm text-slate-600 hover:bg-white cursor-pointer">❄️ 艾莎</button>
+          <button onclick="selectSportsChar('monster')" id="pchar-monster" class="px-3 py-1 rounded-full font-black text-xs sm:text-sm text-slate-600 hover:bg-white cursor-pointer">👾 怪獸</button>
+        </div>
+
+        <!-- 星星集點進度（紅綠燈模式顯示） -->
+        <div id="practice-stars-wrap" class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-4 py-1.5 rounded-full">
+          <span class="font-black text-amber-900 text-sm">加油能量</span>
+          <div id="practice-stars" class="flex items-center gap-1 text-xl sm:text-2xl"></div>
+        </div>
+      </div>
+
+      <!-- 練習舞台畫面（全繪本 SVG 場景） -->
+      <div id="practice-stage" class="relative w-full rounded-[2.2rem] border-4 border-white shadow-xl overflow-hidden min-h-[240px] sm:min-h-[280px] flex-1 flex flex-col justify-between">
+        <!-- 動態渲染內容 -->
+      </div>
+
+      <!-- 視覺節奏圖卡面板（Launchpad 音樂墊風格） -->
+      <div id="practice-cards-panel" class="hidden storybook-card rounded-[2rem] p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 px-1">
+          <span id="practice-cards-title" class="font-black text-slate-700 text-base sm:text-xl">
+            🎵 跟著亮起來的圖卡一起做：
+          </span>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center bg-slate-100 p-1 rounded-full text-xs sm:text-sm font-black">
+              <button onclick="setPracticeAutoSpeed('slow')" id="p-speed-slow" class="px-3 py-1 rounded-full bg-indigo-600 text-white cursor-pointer">🐢 慢速</button>
+              <button onclick="setPracticeAutoSpeed('normal')" id="p-speed-normal" class="px-3 py-1 rounded-full text-slate-500 hover:text-slate-800 cursor-pointer">🚶 中速</button>
+            </div>
+            <button onclick="playPracticeAutoDemo()" class="btn-switch bg-amber-400 text-slate-900 font-black px-4 py-1.5 rounded-full text-sm cursor-pointer">
+              ▶ 自動亮燈示範
+            </button>
+          </div>
+        </div>
+
+        <div id="practice-cards-grid" class="grid grid-cols-3 gap-3 sm:gap-5 max-w-4xl mx-auto">
+          <!-- 動態產生視覺圖卡 -->
+        </div>
+      </div>
+
+      <!-- 底部大控制按鈕列 -->
+      <div class="storybook-card rounded-[2rem] p-3 sm:p-3.5 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <button id="practice-main-btn" onclick="handlePracticeMainAction()" class="btn-switch flex-1 max-w-xl bg-gradient-to-b from-emerald-400 to-emerald-500 text-white font-black text-xl sm:text-2xl py-3.5 px-6 rounded-full flex items-center justify-center gap-3 cursor-pointer">
+          <span id="practice-btn-emoji">📣</span>
+          <span id="practice-btn-text">加油成功！衝刺吧（空白鍵）</span>
+        </button>
+
+        <button onclick="resetPractice()" class="btn-switch bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-base sm:text-lg py-3.5 px-5 rounded-full cursor-pointer">
+          🔁 重來 (R)
+        </button>
+      </div>
+    </main>
+
+    <!-- ==================== 模式二：太鼓節奏挑戰頁 ==================== -->
+    <main id="mode-taiko" class="hidden flex-1 flex flex-col justify-between max-w-7xl w-full mx-auto p-3 sm:p-5 gap-3">
+
+      <!-- 教師控制工具列（精簡優雅膠囊） -->
+      <div class="storybook-card rounded-[1.8rem] px-3.5 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- 左側：主題專屬切換 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="taiko-sports-char-picker" class="flex items-center gap-1 bg-amber-50/90 border border-amber-200/70 p-1 rounded-full">
+            <span class="text-xs sm:text-sm font-black text-amber-800 pl-2.5 pr-1">選手</span>
+            <button onclick="selectSportsChar('peppa')" id="tchar-peppa" class="px-3 py-1 rounded-full font-black text-xs sm:text-sm bg-pink-500 text-white shadow-sm cursor-pointer">🐷 小豬</button>
+            <button onclick="selectSportsChar('elsa')" id="tchar-elsa" class="px-3 py-1 rounded-full font-black text-xs sm:text-sm text-slate-600 hover:bg-white cursor-pointer">❄️ 艾莎</button>
+            <button onclick="selectSportsChar('monster')" id="tchar-monster" class="px-3 py-1 rounded-full font-black text-xs sm:text-sm text-slate-600 hover:bg-white cursor-pointer">👾 怪獸</button>
+          </div>
+
+          <div id="taiko-xmas-chart-picker" class="hidden flex flex-wrap items-center gap-1 bg-slate-100/90 p-1 rounded-full">
+            <button onclick="selectXmasChart('body')" id="xmas-chart-body" class="px-3.5 py-1.5 rounded-full font-black text-xs sm:text-sm bg-rose-500 text-white shadow-sm cursor-pointer">
+              👏 身體節奏版
+            </button>
+            <button onclick="selectXmasChart('solo')" id="xmas-chart-solo" class="px-3.5 py-1.5 rounded-full font-black text-xs sm:text-sm text-slate-600 hover:bg-white cursor-pointer">
+              🔺 個人獨奏版
+            </button>
+            <button onclick="selectXmasChart('ensemble')" id="xmas-chart-ensemble" class="px-3.5 py-1.5 rounded-full font-black text-xs sm:text-sm text-slate-600 hover:bg-white cursor-pointer">
+              🎼 小小樂團合奏版
+            </button>
+          </div>
+        </div>
+
+        <!-- 中央：速度三段切換 -->
+        <div class="flex items-center gap-1 bg-indigo-50/90 p-1 rounded-full text-xs sm:text-sm font-black">
+          <button onclick="setTaikoSpeed(66)" id="tspeed-66" class="px-3 py-1 rounded-full bg-indigo-600 text-white shadow-sm cursor-pointer">🐢 慢速</button>
+          <button onclick="setTaikoSpeed(84)" id="tspeed-84" class="px-3 py-1 rounded-full text-indigo-700 hover:bg-white cursor-pointer">🚶 中速</button>
+          <button onclick="setTaikoSpeed(104)" id="tspeed-104" class="px-3 py-1 rounded-full text-indigo-700 hover:bg-white cursor-pointer">🐇 原速</button>
+        </div>
+
+        <!-- 右側：自動輔助 ＆ 無限循環 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="toggleTaikoAuto()" id="btn-taiko-auto" class="btn-switch bg-emerald-500 text-white font-black px-3.5 py-1.5 rounded-full text-xs sm:text-sm cursor-pointer">
+            ✨ 自動輔助：開
+          </button>
+          <button onclick="toggleTaikoLoop()" id="btn-taiko-loop" class="btn-switch bg-slate-100 text-slate-600 font-black px-3.5 py-1.5 rounded-full text-xs sm:text-sm cursor-pointer">
+            🔁 無限循環：關
+          </button>
+        </div>
+      </div>
+
+      <!-- 上半部：動態角色互動繪本舞台 -->
+      <div id="taiko-stage" class="relative w-full rounded-[2.2rem] border-4 border-white shadow-xl overflow-hidden h-48 sm:h-56 flex flex-col justify-between">
+        <!-- 動態渲染舞台 -->
+      </div>
+
+      <!-- 中央：精緻音樂機台橫向軌道 -->
+      <div class="taiko-machine relative w-full rounded-[2.2rem] border-4 border-white/90 p-3.5 sm:p-4 overflow-hidden">
+        <!-- 頂部圖示說明 ＆ Combo 連擊數 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1.5">
+          <div id="taiko-legend" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-black text-white">
+            <!-- 動態填入動作說明 -->
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="taiko-progress-text" class="text-slate-300 font-bold text-xs sm:text-sm bg-white/10 px-3 py-1 rounded-full">進度：0 / 64 拍</span>
+            <div class="bg-gradient-to-r from-amber-300 to-amber-400 text-slate-900 font-black px-4 py-1 rounded-full text-sm sm:text-base shadow-md">
+              🔥 連擊 <span id="taiko-combo">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 流動音符軌道本體 -->
+        <div id="taiko-track" class="relative w-full h-28 sm:h-32 bg-gradient-to-b from-slate-800/95 to-slate-900/95 rounded-[1.5rem] border border-white/15 overflow-hidden flex items-center shadow-inner">
+          <!-- 背景柔和節拍線 -->
+          <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: repeating-linear-gradient(90deg, transparent, transparent 78px, #ffffff 78px, #ffffff 80px);"></div>
+          <!-- 中央輔助水平光線 -->
+          <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[2px] bg-gradient-to-r from-amber-300/60 via-white/15 to-transparent pointer-events-none"></div>
+
+          <!-- 左側柔和發光判定圈 -->
+          <div id="taiko-target" class="absolute left-[14%] -translate-x-1/2 w-20 h-20 sm:w-24 sm:h-24 rounded-full border-[5px] border-amber-300/90 bg-amber-300/10 flex items-center justify-center z-10 transition-transform duration-100 shadow-[0_0_28px_rgba(251,191,36,0.45)]">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-dashed border-amber-200/80 flex items-center justify-center text-amber-100 font-black text-xs sm:text-sm">
+              拍點
+            </div>
+          </div>
+
+          <!-- 流動音符容器 -->
+          <div id="taiko-notes-layer" class="absolute inset-0 pointer-events-none z-20"></div>
+        </div>
+      </div>
+
+      <!-- 底部：播放控制 ＆ 圓潤立體拍打墊 -->
+      <div class="storybook-card rounded-[2rem] p-3 grid grid-cols-12 gap-2.5 sm:gap-3.5 items-center">
+        <!-- 開始 / 暫停 (空白鍵) -->
+        <button onclick="toggleTaikoPlay()" id="btn-taiko-play" class="btn-switch col-span-12 sm:col-span-3 bg-gradient-to-b from-indigo-500 to-indigo-600 text-white font-black text-lg sm:text-xl py-3.5 px-4 rounded-full cursor-pointer">
+          ▶ 開始播放 (空白鍵)
+        </button>
+
+        <!-- 左側動作大按鈕 (F鍵) -->
+        <button onclick="manualTaikoHit('left')" id="btn-hit-left" class="btn-switch col-span-6 sm:col-span-4 bg-gradient-to-b from-rose-400 to-rose-500 text-white font-black text-lg sm:text-2xl py-3.5 px-3 rounded-full flex items-center justify-center gap-2 cursor-pointer">
+          <span id="hit-left-emoji">👏</span>
+          <span id="hit-left-label">拍手 (F)</span>
+        </button>
+
+        <!-- 右側動作大按鈕 (J/K/Enter鍵) -->
+        <button onclick="manualTaikoHit('right')" id="btn-hit-right" class="btn-switch col-span-6 sm:col-span-4 bg-gradient-to-b from-amber-300 to-amber-400 text-slate-900 font-black text-lg sm:text-2xl py-3.5 px-3 rounded-full flex items-center justify-center gap-2 cursor-pointer">
+          <span id="hit-right-emoji">📣</span>
+          <span id="hit-right-label">加油！(J)</span>
+        </button>
+
+        <!-- 重置按鈕 (R鍵) -->
+        <button onclick="resetTaiko()" class="btn-switch col-span-12 sm:col-span-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-lg py-3.5 px-2 rounded-full cursor-pointer" title="重新開始 (R)">
+          🔁
+        </button>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== 慶祝過關彈跳視窗（取代 alert） ==================== -->
+  <div id="victory-modal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="anim-pop bg-gradient-to-b from-[#FFFDF7] to-amber-50 border-4 border-white rounded-[2.6rem] p-7 sm:p-9 max-w-md w-full text-center shadow-2xl">
+      <div id="victory-emoji" class="text-7xl mb-3 animate-bounce">🏆</div>
+      <h2 id="victory-title" class="text-3xl sm:text-4xl font-black text-slate-800 mb-2">
+        太棒了！大成功！
+      </h2>
+      <p id="victory-desc" class="text-slate-500 font-bold text-base sm:text-lg mb-7">
+        全班小朋友的節奏和表現都超級厲害！
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button onclick="closeVictoryModal(); if(APP.mode==='practice'){resetPractice();}else{resetTaiko();}" class="btn-switch bg-gradient-to-b from-emerald-400 to-emerald-500 text-white font-black text-lg px-7 py-3 rounded-full cursor-pointer">
+          🔄 再玩一次
+        </button>
+        <button onclick="closeVictoryModal()" class="btn-switch bg-slate-100 hover:bg-slate-200 text-slate-600 font-black text-lg px-6 py-3 rounded-full cursor-pointer">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 完整 JavaScript 遊戲引擎與音效系統 ==================== -->
+  <script>
+    /* =========================================================================
+       0. 精緻繪本風背景場景 SVG 元件（告別廉價 Emoji 拼貼）
+       ========================================================================= */
+    function getSportsSceneDecorSVG() {
+      return `
+        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1200 220" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="100%" stop-color="#E0F2FE"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="220" fill="url(#skyGrad)"/>
+          <!-- 柔和太陽光暈 -->
+          <circle cx="1090" cy="48" r="52" fill="#FEF08A" opacity="0.45"/>
+          <circle cx="1090" cy="48" r="28" fill="#FDE047"/>
+          <!-- 繪本雲朵 -->
+          <g fill="#FFFFFF" opacity="0.92">
+            <ellipse cx="170" cy="52" rx="48" ry="18"/><circle cx="152" cy="42" r="22"/><circle cx="185" cy="44" r="18"/>
+            <ellipse cx="580" cy="38" rx="42" ry="15"/><circle cx="566" cy="30" r="18"/><circle cx="595" cy="32" r="15"/>
+            <ellipse cx="890" cy="60" rx="38" ry="14"/><circle cx="878" cy="52" r="16"/>
+          </g>
+          <!-- 遠方翠綠小山丘 -->
+          <path d="M0,175 Q220,105 460,158 T950,145 T1200,165 L1200,220 L0,220 Z" fill="#86EFAC"/>
+          <path d="M0,195 Q320,135 640,175 T1200,155 L1200,220 L0,220 Z" fill="#4ADE80"/>
+          <!-- 運動會三角彩旗 -->
+          <path d="M0,14 Q300,54 600,16 T1200,14" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.9"/>
+          <polygon points="90,24 118,29 104,52" fill="#F43F5E"/>
+          <polygon points="180,32 208,35 194,58" fill="#FACC15"/>
+          <polygon points="270,35 298,35 284,58" fill="#3B82F6"/>
+          <polygon points="360,33 388,30 374,53" fill="#10B981"/>
+          <polygon points="450,27 478,23 464,46" fill="#F97316"/>
+          <polygon points="690,24 718,29 704,52" fill="#EC4899"/>
+          <polygon points="780,32 808,35 794,58" fill="#FACC15"/>
+          <polygon points="870,35 898,35 884,58" fill="#38BDF8"/>
+          <polygon points="960,32 988,28 974,51" fill="#A855F7"/>
+        </svg>`;
+    }
+
+    function getXmasTreeSVG() {
+      return `
+        <svg viewBox="0 0 120 160" class="w-24 h-32 sm:w-28 sm:h-36 drop-shadow-lg shrink-0 hidden sm:block">
+          <rect x="51" y="132" width="18" height="24" rx="4" fill="#78350F"/>
+          <polygon points="60,16 20,74 100,74" fill="#15803D"/>
+          <polygon points="60,46 14,108 106,108" fill="#166534"/>
+          <polygon points="60,76 10,138 110,138" fill="#14532D"/>
+          <!-- 頂部發光金星 -->
+          <polygon points="60,2 64,12 75,12 66,18 69,28 60,22 51,28 54,18 45,12 56,12" fill="#FDE047" class="anim-twinkle"/>
+          <!-- 彩球裝飾 -->
+          <circle cx="48" cy="60" r="5" fill="#F43F5E"/>
+          <circle cx="74" cy="66" r="4.5" fill="#FACC15"/>
+          <circle cx="40" cy="96" r="5.5" fill="#38BDF8"/>
+          <circle cx="64" cy="90" r="5" fill="#F43F5E"/>
+          <circle cx="82" cy="100" r="4.5" fill="#FDE047"/>
+          <circle cx="34" cy="126" r="5" fill="#FACC15"/>
+          <circle cx="60" cy="122" r="5.5" fill="#F43F5E"/>
+          <circle cx="86" cy="126" r="5" fill="#38BDF8"/>
+        </svg>`;
+    }
+
+    function getXmasFairyLightsSVG() {
+      const colors = ['#FDE047', '#FB7185', '#38BDF8', '#34D399', '#FBBF24'];
+      let bulbs = '';
+      for (let i = 0; i < 15; i++) {
+        const x = 40 + i * 80;
+        const y = 22 + Math.sin(i * 0.9) * 10;
+        const c = colors[i % colors.length];
+        bulbs += `
+          <circle cx="${x}" cy="${y}" r="11" fill="${c}" opacity="0.28" class="anim-twinkle" style="animation-delay:${(i * 0.25) % 2}s;"/>
+          <circle cx="${x}" cy="${y}" r="5.5" fill="${c}" class="anim-twinkle" style="animation-delay:${(i * 0.25) % 2}s;"/>
+        `;
+      }
+      return `
+        <svg class="absolute top-0 left-0 w-full h-14 pointer-events-none z-10" viewBox="0 0 1200 56" preserveAspectRatio="none">
+          <path d="M0,10 Q150,42 300,14 T600,16 T900,14 T1200,12" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2.5"/>
+          ${bulbs}
+        </svg>`;
+    }
+
+    /* =========================================================================
+       1. 精美繪本風 SVG 角色圖庫（支援運動會版 ＆ 聖誕帽三角鐵版）
+       ========================================================================= */
+    function getCharSVG(charKey, isXmas = false) {
+      const hatSVG = isXmas ? `
+        <g transform="translate(0, -8)">
+          <path d="M62,48 Q95,2 132,46 Z" fill="#dc2626" stroke="#991b1b" stroke-width="3.5"/>
+          <rect x="58" y="42" width="76" height="14" rx="7" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+          <circle cx="130" cy="30" r="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+        </g>` : '';
+
+      const triangleSVG = isXmas ? `
+        <g transform="translate(132, 92)">
+          <line x1="20" y1="0" x2="20" y2="12" stroke="#facc15" stroke-width="4"/>
+          <polygon points="20,12 4,42 36,42" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linejoin="round"/>
+          <line x1="-6" y1="30" x2="18" y2="38" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+        </g>` : '';
+
+      if (charKey === 'peppa') {
+        return `
+          <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+            <ellipse cx="75" cy="40" rx="10" ry="20" transform="rotate(-15 75 40)" fill="#f472b6" stroke="#db2777" stroke-width="4.5"/>
+            <ellipse cx="105" cy="38" rx="10" ry="20" transform="rotate(10 105 38)" fill="#f472b6" stroke="#db2777" stroke-width="4.5"/>
+            <path d="M55,155 L70,105 L125,105 L140,155 Z" fill="${isXmas ? '#16a34a' : '#ef4444'}" stroke="${isXmas ? '#166534' : '#b91c1c'}" stroke-width="4.5" stroke-linejoin="round"/>
+            ${!isXmas ? '<rect x="62" y="54" width="66" height="12" rx="6" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>' : ''}
+            <circle cx="95" cy="84" r="35" fill="#f9a8d4" stroke="#db2777" stroke-width="4.5"/>
+            <ellipse cx="131" cy="78" rx="21" ry="15" fill="#f9a8d4" stroke="#db2777" stroke-width="4.5"/>
+            <ellipse cx="143" cy="78" rx="9" ry="13" fill="#f472b6" stroke="#db2777" stroke-width="3.5"/>
+            <circle cx="140" cy="75" r="2.5" fill="#9d174d"/>
+            <circle cx="147" cy="77" r="2.5" fill="#9d174d"/>
+            <circle cx="85" cy="70" r="6.5" fill="#ffffff" stroke="#db2777" stroke-width="2.5"/>
+            <circle cx="87" cy="70" r="3" fill="#1e293b"/>
+            <circle cx="106" cy="68" r="6.5" fill="#ffffff" stroke="#db2777" stroke-width="2.5"/>
+            <circle cx="108" cy="68" r="3" fill="#1e293b"/>
+            <circle cx="75" cy="88" r="7.5" fill="#ec4899" opacity="0.55"/>
+            <path d="M88,96 Q102,107 114,94" fill="none" stroke="#be185d" stroke-width="4" stroke-linecap="round"/>
+            <line x1="65" y1="122" x2="42" y2="112" stroke="#f472b6" stroke-width="7" stroke-linecap="round"/>
+            <line x1="130" y1="122" x2="152" y2="110" stroke="#f472b6" stroke-width="7" stroke-linecap="round"/>
+            <line x1="82" y1="155" x2="78" y2="180" stroke="#f472b6" stroke-width="7" stroke-linecap="round"/>
+            <line x1="115" y1="155" x2="122" y2="180" stroke="#f472b6" stroke-width="7" stroke-linecap="round"/>
+            <ellipse cx="74" cy="182" rx="11" ry="6" fill="#1e293b"/>
+            <ellipse cx="126" cy="182" rx="11" ry="6" fill="#1e293b"/>
+            ${hatSVG}${triangleSVG}
+          </svg>`;
+      }
+
+      if (charKey === 'elsa') {
+        return `
+          <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+            <path d="M72,76 Q46,106 55,146 Q60,166 48,180" fill="none" stroke="#fef08a" stroke-width="18" stroke-linecap="round"/>
+            <path d="M68,106 L132,106 L148,176 L52,176 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M68,108 L32,170 L66,175 Z" fill="#bae6fd" opacity="0.75"/>
+            <circle cx="100" cy="74" r="31" fill="#ffedd5" stroke="#fdba74" stroke-width="3"/>
+            <path d="M69,70 Q85,37 131,66 Q120,42 95,42 Q72,44 69,70 Z" fill="#fef08a" stroke="#eab308" stroke-width="3"/>
+            ${!isXmas ? '<polygon points="88,40 100,24 112,40" fill="#7dd3fc" stroke="#0284c7" stroke-width="3"/>' : ''}
+            <circle cx="90" cy="74" r="5.5" fill="#0284c7"/><circle cx="92" cy="72" r="2" fill="#ffffff"/>
+            <circle cx="114" cy="74" r="5.5" fill="#0284c7"/><circle cx="116" cy="72" r="2" fill="#ffffff"/>
+            <path d="M94,88 Q102,95 110,88" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="70" y1="116" x2="48" y2="98" stroke="#ffedd5" stroke-width="7" stroke-linecap="round"/>
+            <line x1="130" y1="116" x2="152" y2="98" stroke="#ffedd5" stroke-width="7" stroke-linecap="round"/>
+            ${hatSVG}${triangleSVG}
+          </svg>`;
+      }
+
+      return `
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+          <path d="M68,48 Q55,25 76,28 Z" fill="#fef3c7" stroke="#d97706" stroke-width="4"/>
+          <path d="M132,48 Q145,25 124,28 Z" fill="#fef3c7" stroke="#d97706" stroke-width="4"/>
+          <rect x="52" y="42" width="96" height="118" rx="45" fill="#2dd4bf" stroke="#0d9488" stroke-width="4.5"/>
+          <circle cx="72" cy="68" r="8.5" fill="#a855f7" opacity="0.75"/>
+          <circle cx="130" cy="116" r="10" fill="#a855f7" opacity="0.75"/>
+          <rect x="75" y="104" width="50" height="30" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
+          <text x="100" y="126" text-anchor="middle" font-size="20" font-weight="900" fill="#0f766e">${isXmas ? '🎄' : '01'}</text>
+          <circle cx="85" cy="74" r="10.5" fill="#ffffff" stroke="#0f766e" stroke-width="3"/><circle cx="88" cy="74" r="5" fill="#1e293b"/>
+          <circle cx="115" cy="74" r="10.5" fill="#ffffff" stroke="#0f766e" stroke-width="3"/><circle cx="118" cy="74" r="5" fill="#1e293b"/>
+          <path d="M82,90 Q100,104 118,90" fill="none" stroke="#115e59" stroke-width="4" stroke-linecap="round"/>
+          <line x1="52" y1="106" x2="32" y2="90" stroke="#2dd4bf" stroke-width="11" stroke-linecap="round"/>
+          <line x1="148" y1="106" x2="166" y2="92" stroke="#2dd4bf" stroke-width="11" stroke-linecap="round"/>
+          <line x1="80" y1="160" x2="76" y2="182" stroke="#0d9488" stroke-width="13" stroke-linecap="round"/>
+          <line x1="120" y1="160" x2="124" y2="182" stroke="#0d9488" stroke-width="13" stroke-linecap="round"/>
+          ${hatSVG}${triangleSVG}
+        </svg>`;
+    }
+
+    /* =========================================================================
+       2. 真實擬真音效 ＋ 中文「加油！」語音 ＋ 背景音樂合成引擎
+       ========================================================================= */
+    const AudioEngine = {
+      ctx: null,
+      noiseBuffer: null,
+      bgmEnabled: true,
+      sfxEnabled: true,
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+            // 建立白噪音緩衝區供拍手與跺腳音效使用
+            const bufferSize = this.ctx.sampleRate * 0.4;
+            this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = this.noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = Math.random() * 2 - 1;
+            }
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (err) {
+          console.warn('Audio unlock skipped:', err);
+        }
+      },
+
+      // 擬真拍手聲（多層極短間隔帶通濾波白噪音，模擬雙掌互擊的清脆聲）
+      playClap() {
+        if (!this.sfxEnabled) return;
+        this.unlock();
+        if (!this.ctx || !this.noiseBuffer) return;
+        const now = this.ctx.currentTime;
+        const offsets = [0, 0.012, 0.025];
+
+        offsets.forEach((off, idx) => {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1150 + idx * 180, now + off);
+          bp.Q.setValueAtTime(1.6, now + off);
+
+          const gain = this.ctx.createGain();
+          const peak = idx === 2 ? 0.85 : 0.45;
+          gain.gain.setValueAtTime(0.001, now + off);
+          gain.gain.linearRampToValueAtTime(peak, now + off + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + off + (idx === 2 ? 0.14 : 0.035));
+
+          src.connect(bp);
+          bp.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start(now + off);
+          src.stop(now + off + 0.16);
+        });
+      },
+
+      // 中文「加油！」語音（搭配元氣上升和弦增強歡樂感）
+      playCheerVoice() {
+        if (!this.sfxEnabled) return;
+        this.unlock();
+
+        // 伴隨一個輕快明亮的和弦提示音
+        this.playSimpleTone(587.33, 'triangle', 0.12, 0.22, 0);
+        this.playSimpleTone(880.00, 'triangle', 0.22, 0.25, 0.07);
+
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance('加油！');
+            utter.lang = 'zh-TW';
+            utter.rate = 1.25;
+            utter.pitch = 1.35;
+            utter.volume = 1.0;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (err) {
+          console.warn('SpeechSynthesis unavailable:', err);
+        }
+      },
+
+      // 紮實溫潤的低音跺腳踏步音效（與清脆三角鐵形成高低音對比）
+      playStomp() {
+        if (!this.sfxEnabled) return;
+        this.unlock();
+        if (!this.ctx || !this.noiseBuffer) return;
+        const now = this.ctx.currentTime;
+
+        // 低頻共振踏地主體
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+
+        gain.gain.setValueAtTime(0.75, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+
+        // 疊加低通濾波噪音模擬鞋底踏擊地板的紮實觸感
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(380, now);
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.45, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        src.connect(lp);
+        lp.connect(ng);
+        ng.connect(this.ctx.destination);
+        src.start(now);
+        src.stop(now + 0.09);
+      },
+
+      // 清脆高頻泛音三角鐵（模擬真實金屬共振）
+      playTriangle() {
+        if (!this.sfxEnabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const partials = [
+          { f: 2480, g: 0.24, d: 0.9 },
+          { f: 3720, g: 0.18, d: 0.75 },
+          { f: 5180, g: 0.13, d: 0.55 },
+          { f: 6890, g: 0.08, d: 0.4 }
+        ];
+        partials.forEach(p => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(p.f, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(p.g, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + p.d);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + p.d + 0.02);
+        });
+      },
+
+      // 安靜／握住消音的溫和提示音
+      playQuietCue() {
+        if (!this.sfxEnabled) return;
+        this.unlock();
+        this.playSimpleTone(329.63, 'sine', 0.14, 0.16, 0);
+        this.playSimpleTone(261.63, 'sine', 0.18, 0.14, 0.1);
+      },
+
+      // 勝利慶祝旋律
+      playVictory() {
+        if (!this.sfxEnabled) return;
+        this.unlock();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, i) => this.playSimpleTone(f, 'triangle', 0.26, 0.28, i * 0.12));
+      },
+
+      // 背景音樂單拍演奏（與太鼓節拍鎖定）
+      playBgmBeat(melodyFreq, bassFreq, style) {
+        if (!this.bgmEnabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+
+        if (melodyFreq) {
+          const wave = style === 'christmas' ? 'sine' : 'triangle';
+          const vol = style === 'christmas' ? 0.16 : 0.14;
+          const dur = style === 'christmas' ? 0.36 : 0.24;
+          this.playSimpleTone(melodyFreq, wave, dur, vol, 0);
+          if (style === 'christmas') {
+            // 聖誕八音盒高八度星光泛音
+            this.playSimpleTone(melodyFreq * 2, 'sine', 0.18, 0.05, 0);
+          }
+        }
+        if (bassFreq) {
+          this.playSimpleTone(bassFreq, 'sine', 0.22, 0.12, 0);
+        }
+      },
+
+      playSimpleTone(freq, type = 'sine', duration = 0.2, volume = 0.2, delay = 0) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+    };
+
+    /* =========================================================================
+       3. 完整 64 拍背景音樂旋律 ＆ 節奏譜面資料
+       ========================================================================= */
+    const N = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00,
+      C3: 130.81, F3: 174.61, G3: 196.00, A3: 220.00
+    };
+
+    // 運動會活力進行曲（64 拍）
+    const SPORTS_MELODY = [
+      N.C5, N.E5, N.G5, N.E5,  N.F5, N.A5, N.G5, null,
+      N.E5, N.D5, N.C5, N.D5,  N.E5, N.G5, N.C5, null,
+      N.G4, N.C5, N.E5, N.G5,  N.F5, N.D5, N.E5, null,
+      N.D5, N.E5, N.F5, N.G5,  N.E5, N.D5, N.C5, null,
+      N.C5, N.E5, N.G5, N.G5,  N.A5, N.G5, N.E5, null,
+      N.F5, N.E5, N.D5, N.C5,  N.D5, N.G5, N.E5, null,
+      N.C5, N.E5, N.G5, N.A5,  N.G5, N.F5, N.E5, null,
+      N.D5, N.F5, N.E5, N.D5,  N.C5, N.E5, N.C5, null
+    ];
+    const SPORTS_BASS = [
+      N.C3, null, N.G3, null,  N.F3, null, N.C3, null,
+      N.G3, null, N.C3, null,  N.G3, null, N.C3, null,
+      N.C3, null, N.G3, null,  N.F3, null, N.C3, null,
+      N.G3, null, N.G3, null,  N.C3, null, N.C3, null,
+      N.C3, null, N.G3, null,  N.F3, null, N.C3, null,
+      N.F3, null, N.G3, null,  N.G3, null, N.C3, null,
+      N.C3, null, N.G3, null,  N.F3, null, N.C3, null,
+      N.G3, null, N.G3, null,  N.C3, null, N.C3, null
+    ];
+    const SPORTS_NOTES = [
+      'clap','clap','cheer',null,  'clap','clap','cheer',null,
+      'clap',null,'cheer',null,    'clap','clap','cheer',null,
+      'clap','clap','cheer',null,  'clap',null,'cheer',null,
+      'clap','clap','cheer',null,  'clap','clap','cheer',null,
+      'clap','clap','cheer',null,  'clap','clap','cheer',null,
+      'clap',null,'cheer',null,    'clap','clap','cheer',null,
+      'clap','clap','cheer',null,  'clap','clap','cheer',null,
+      'clap','clap','clap',null,   'cheer',null,'cheer',null
+    ];
+
+    // 聖誕節經典曲《Jingle Bells》（64 拍）
+    const XMAS_MELODY = [
+      N.E5, N.E5, N.E5, null,  N.E5, N.E5, N.E5, null,
+      N.E5, N.G5, N.C5, N.D5,  N.E5, null, null, null,
+      N.F5, N.F5, N.F5, N.F5,  N.F5, N.E5, N.E5, null,
+      N.E5, N.D5, N.D5, N.E5,  N.D5, null, N.G5, null,
+      N.E5, N.E5, N.E5, null,  N.E5, N.E5, N.E5, null,
+      N.E5, N.G5, N.C5, N.D5,  N.E5, null, null, null,
+      N.F5, N.F5, N.F5, N.F5,  N.F5, N.E5, N.E5, null,
+      N.G5, N.G5, N.F5, N.D5,  N.C5, null, null, null
+    ];
+    const XMAS_BASS = [
+      N.C3, null, N.G3, null,  N.C3, null, N.G3, null,
+      N.C3, null, N.G3, null,  N.C3, null, N.G3, null,
+      N.F3, null, N.C3, null,  N.C3, null, N.G3, null,
+      N.G3, null, N.G3, null,  N.G3, null, N.G3, null,
+      N.C3, null, N.G3, null,  N.C3, null, N.G3, null,
+      N.C3, null, N.G3, null,  N.C3, null, N.G3, null,
+      N.F3, null, N.C3, null,  N.C3, null, N.G3, null,
+      N.G3, null, N.G3, null,  N.C3, null, N.C3, null
+    ];
+
+    // 1. 聖誕身體節奏版（拍手 + 跺腳）
+    const XMAS_NOTES_BODY = [
+      'clap','clap','stomp',null,    'clap','clap','stomp',null,
+      'clap','stomp','clap','stomp', 'clap',null,null,null,
+      'clap','clap','stomp','stomp', 'clap','clap','stomp',null,
+      'clap','stomp','clap','stomp', 'clap',null,'stomp',null,
+      'clap','clap','stomp',null,    'clap','clap','stomp',null,
+      'clap','stomp','clap','stomp', 'clap',null,null,null,
+      'clap','clap','stomp','stomp', 'clap','clap','stomp',null,
+      'clap','clap','stomp','stomp', 'clap',null,null,null
+    ];
+    // 2. 聖誕個人獨奏版（三角鐵 + 跺腳）
+    const XMAS_NOTES_SOLO = [
+      'stomp','stomp','triangle',null,       'stomp','stomp','triangle',null,
+      'triangle',null,'triangle',null,       'triangle',null,null,null,
+      'stomp','stomp','triangle',null,       'stomp','stomp','triangle',null,
+      'stomp','triangle','stomp','triangle', 'triangle',null,'triangle',null,
+      'stomp','stomp','triangle',null,       'stomp','stomp','triangle',null,
+      'triangle',null,'triangle',null,       'triangle',null,null,null,
+      'stomp','stomp','triangle',null,       'stomp','stomp','triangle',null,
+      'triangle','triangle','stomp','stomp', 'triangle',null,null,null
+    ];
+    // 3. 聖誕小小樂團合奏版（拍手組 + 三角鐵組）
+    const XMAS_NOTES_ENSEMBLE = [
+      'clap','clap','triangle',null,      'clap','clap','triangle',null,
+      'triangle',null,'triangle',null,    'triangle',null,null,null,
+      'clap','clap','triangle',null,      'clap','clap','triangle',null,
+      'clap','triangle','clap','triangle','triangle',null,'triangle',null,
+      'clap','clap','triangle',null,      'clap','clap','triangle',null,
+      'triangle',null,'triangle',null,    'triangle',null,null,null,
+      'clap','clap','triangle',null,      'clap','clap','triangle',null,
+      'triangle','triangle','clap','clap','triangle',null,null,null
+    ];
+
+    const NOTE_STYLE = {
+      clap:     { emoji: '👏', label: '拍手',   bg: 'bg-gradient-to-b from-rose-400 to-rose-500 border-white text-white',      color: '#F43F5E', sfx: () => AudioEngine.playClap() },
+      cheer:    { emoji: '📣', label: '加油!',  bg: 'bg-gradient-to-b from-amber-300 to-amber-400 border-white text-slate-900', color: '#F59E0B', sfx: () => AudioEngine.playCheerVoice() },
+      stomp:    { emoji: '🦶', label: '跺腳',   bg: 'bg-gradient-to-b from-sky-400 to-blue-500 border-white text-white',        color: '#3B82F6', sfx: () => AudioEngine.playStomp() },
+      triangle: { emoji: '🔺', label: '三角鐵', bg: 'bg-gradient-to-b from-emerald-400 to-teal-500 border-white text-white',    color: '#10B981', sfx: () => AudioEngine.playTriangle() }
+    };
+
+    /* =========================================================================
+       4. 全域應用程式狀態管理
+       ========================================================================= */
+    const APP = {
+      theme: 'sports',       // 'sports' | 'christmas'
+      mode: 'practice',      // 'practice' | 'taiko'
+      char: 'peppa',         // 'peppa' | 'elsa' | 'monster'
+      xmasChart: 'body',     // 'body' | 'solo' | 'ensemble'
+
+      practice: {
+        sub: 'subA',         // 'subA' | 'subB' | 'subC'
+        autoSpeed: 'slow',   // 'slow' | 'normal'
+        stars: 0,
+        maxStars: 3,
+        stepCount: 0,
+        promptType: 'none',  // 'cheer' | 'quiet' | 'none'
+        seqIndex: -1,
+        playerPos: 6,
+        timers: []
+      },
+
+      taiko: {
+        bpm: 66,
+        autoAssist: true,
+        loopMode: false,
+        isPlaying: false,
+        rafId: null,
+        lastFrameTime: 0,
+        currentBeat: -2,
+        lastBgmBeat: -1,
+        combo: 0,
+        runnerPos: 6,
+        notes: []
+      }
+    };
+
+    /* =========================================================================
+       5. 初始化首頁角色預覽
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('home-peppa').innerHTML = getCharSVG('peppa', false);
+      document.getElementById('home-elsa').innerHTML = getCharSVG('elsa', false);
+      document.getElementById('home-monster').innerHTML = getCharSVG('monster', false);
+
+      document.getElementById('home-xmas-peppa').innerHTML = getCharSVG('peppa', true);
+      document.getElementById('home-xmas-elsa').innerHTML = getCharSVG('elsa', true);
+      document.getElementById('home-xmas-monster').innerHTML = getCharSVG('monster', true);
+    });
+
+    /* =========================================================================
+       6. 首頁與主模式導覽控制
+       ========================================================================= */
+    function enterTheme(themeKey) {
+      AudioEngine.unlock();
+      AudioEngine.playSimpleTone(523.25, 'triangle', 0.14, 0.25, 0);
+      AudioEngine.playSimpleTone(659.25, 'triangle', 0.18, 0.25, 0.08);
+
+      APP.theme = themeKey;
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+
+      const header = document.getElementById('app-header');
+      const iconEl = document.getElementById('header-theme-icon');
+      const titleEl = document.getElementById('header-theme-title');
+
+      if (themeKey === 'sports') {
+        header.className = 'w-full sticky top-0 z-40 px-3 pt-3 sm:px-6';
+        iconEl.textContent = '☀️';
+        titleEl.textContent = '運動會加油版';
+        document.body.className = 'min-h-screen bg-gradient-to-b from-[#F0F9FF] via-[#FFFBF2] to-[#FEF3C7]/40 text-slate-800 flex flex-col';
+      } else {
+        header.className = 'w-full sticky top-0 z-40 px-3 pt-3 sm:px-6';
+        iconEl.textContent = '🎄';
+        titleEl.textContent = '聖誕節慶祝版';
+        document.body.className = 'min-h-screen bg-gradient-to-b from-[#EEF2FF] via-[#FFFBF2] to-[#FFF1F2]/60 text-slate-800 flex flex-col';
+      }
+
+      switchMainMode('practice');
+    }
+
+    function backToHome() {
+      stopTaikoLoop();
+      clearPracticeTimers();
+      closeVictoryModal();
+      document.getElementById('view-app').classList.add('hidden');
+      document.getElementById('view-home').classList.remove('hidden');
+      document.body.className = 'min-h-screen bg-polka text-slate-800 flex flex-col';
+    }
+
+    function switchMainMode(modeKey) {
+      stopTaikoLoop();
+      clearPracticeTimers();
+      closeVictoryModal();
+      APP.mode = modeKey;
+
+      const tabP = document.getElementById('main-tab-practice');
+      const tabT = document.getElementById('main-tab-taiko');
+      const secP = document.getElementById('mode-practice');
+      const secT = document.getElementById('mode-taiko');
+
+      if (modeKey === 'practice') {
+        tabP.className = 'px-4 sm:px-5 py-1.5 rounded-full font-black text-sm sm:text-base transition-all bg-indigo-600 text-white shadow cursor-pointer';
+        tabT.className = 'px-4 sm:px-5 py-1.5 rounded-full font-black text-sm sm:text-base transition-all text-slate-500 hover:text-slate-800 cursor-pointer';
+        secP.classList.remove('hidden');
+        secT.classList.add('hidden');
+        initPracticeView();
+      } else {
+        tabT.className = 'px-4 sm:px-5 py-1.5 rounded-full font-black text-sm sm:text-base transition-all bg-rose-500 text-white shadow cursor-pointer';
+        tabP.className = 'px-4 sm:px-5 py-1.5 rounded-full font-black text-sm sm:text-base transition-all text-slate-500 hover:text-slate-800 cursor-pointer';
+        secP.classList.add('hidden');
+        secT.classList.remove('hidden');
+        initTaikoView();
+      }
+    }
+
+    function toggleAudioOption(opt) {
+      if (opt === 'bgm') {
+        AudioEngine.bgmEnabled = !AudioEngine.bgmEnabled;
+        document.getElementById('btn-toggle-bgm').textContent = AudioEngine.bgmEnabled ? '🎵 音樂：開' : '🔇 音樂：關';
+      } else {
+        AudioEngine.sfxEnabled = !AudioEngine.sfxEnabled;
+        document.getElementById('btn-toggle-sfx').textContent = AudioEngine.sfxEnabled ? '🔊 音效：開' : '🔇 音效：關';
+      }
+    }
+
+    function selectSportsChar(charKey) {
+      APP.char = charKey;
+      ['peppa', 'elsa', 'monster'].forEach(c => {
+        const colors = { peppa: 'bg-pink-500', elsa: 'bg-sky-500', monster: 'bg-teal-500' };
+        const pBtn = document.getElementById(`pchar-${c}`);
+        const tBtn = document.getElementById(`tchar-${c}`);
+        const activeCls = `px-3 py-1 rounded-full font-black text-xs sm:text-sm ${colors[c]} text-white shadow-sm cursor-pointer`;
+        const idleCls = 'px-3 py-1 rounded-full font-black text-xs sm:text-sm text-slate-600 hover:bg-white cursor-pointer';
+        if (pBtn) pBtn.className = c === charKey ? activeCls : idleCls;
+        if (tBtn) tBtn.className = c === charKey ? activeCls : idleCls;
+      });
+      if (APP.mode === 'practice') renderPracticeStage();
+      else renderTaikoStage();
+    }
+
+    /* =========================================================================
+       7. 模式一：基礎暖身練習頁完整邏輯
+       ========================================================================= */
+    function clearPracticeTimers() {
+      APP.practice.timers.forEach(t => clearTimeout(t));
+      APP.practice.timers = [];
+    }
+
+    function initPracticeView() {
+      const tabA = document.getElementById('practice-tab-A');
+      const tabB = document.getElementById('practice-tab-B');
+      const tabC = document.getElementById('practice-tab-C');
+      const charPicker = document.getElementById('practice-char-picker');
+
+      if (APP.theme === 'sports') {
+        tabA.textContent = '🚦 紅綠燈喊加油';
+        tabB.textContent = '👏 三格節奏加油棒';
+        tabC.classList.add('hidden');
+        charPicker.classList.remove('hidden');
+      } else {
+        tabA.textContent = '👏 身體節奏暖身';
+        tabB.textContent = '🔺 三角鐵控拍暖身';
+        tabC.textContent = '🦶 獨奏手腳併用';
+        tabC.classList.remove('hidden');
+        charPicker.classList.add('hidden');
+      }
+
+      renderPracticeStage();
+      switchPracticeSub('subA');
+    }
+
+    function renderPracticeStage() {
+      const stage = document.getElementById('practice-stage');
+
+      if (APP.theme === 'sports') {
+        stage.className = 'relative w-full rounded-[2.2rem] border-4 border-white shadow-xl overflow-hidden min-h-[240px] sm:min-h-[280px] flex-1 flex flex-col justify-between bg-sky-200';
+        stage.innerHTML = `
+          <div class="relative h-28 sm:h-32 w-full overflow-hidden">
+            ${getSportsSceneDecorSVG()}
+          </div>
+          <div class="relative flex-1 bg-gradient-to-b from-[#EA580C] to-[#DC2626] border-t-4 border-white/90 flex items-center px-4 py-3 track-dash shadow-inner">
+            <div class="finish-checker absolute top-0 bottom-0 right-10 sm:right-16 w-6 border-x-2 border-white z-10 shadow"></div>
+            <div id="practice-runner" class="absolute transition-all duration-700 ease-out z-20 flex flex-col items-center" style="left: ${APP.practice.playerPos}%;">
+              <div id="practice-bubble" class="hidden -mb-2 bg-white/95 border-2 border-amber-400 text-slate-800 rounded-full px-3.5 py-0.5 font-black text-xs sm:text-sm shadow-md whitespace-nowrap"></div>
+              <div id="practice-avatar" class="w-24 h-24 sm:w-28 sm:h-28 anim-run">${getCharSVG(APP.char, false)}</div>
+            </div>
+          </div>
+          <!-- 紅綠燈提示覆蓋層 -->
+          <div id="practice-prompt-overlay" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-sm z-30 flex items-center justify-center p-4">
+            <div id="practice-prompt-card" class="anim-pop rounded-[2.2rem] border-4 border-white p-5 sm:p-7 text-center shadow-2xl max-w-md w-full"></div>
+          </div>
+        `;
+      } else {
+        stage.className = 'relative w-full rounded-[2.2rem] border-4 border-white shadow-xl overflow-hidden min-h-[240px] sm:min-h-[280px] flex-1 flex flex-col justify-between bg-gradient-to-b from-[#1E1B4B] via-[#1E293B] to-[#0F172A]';
+        let snowHTML = '';
+        for (let i = 0; i < 20; i++) {
+          const sz = 4 + (i % 4) * 2.5;
+          snowHTML += `<span class="snow-dot" style="width:${sz}px; height:${sz}px; left:${(i * 5.3) % 98}%; animation-duration:${4.5 + (i % 4)}s; animation-delay:${(i * 0.35) % 3}s;"></span>`;
+        }
+        stage.innerHTML = `
+          ${snowHTML}
+          ${getXmasFairyLightsSVG()}
+          <div class="relative z-10 flex justify-between items-start px-5 pt-9 pointer-events-none">
+            <span class="bg-white/15 backdrop-blur text-amber-200 border border-white/20 font-black text-xs sm:text-sm px-4 py-1 rounded-full">
+              🎄 聖誕節奏暖身舞台
+            </span>
+          </div>
+          <div class="relative z-10 flex-1 flex items-end justify-center gap-3 sm:gap-8 pb-2 px-4">
+            ${getXmasTreeSVG()}
+            <div id="xmas-p-1" class="w-24 h-24 sm:w-32 sm:h-32 anim-sway">${getCharSVG('peppa', true)}</div>
+            <div id="xmas-p-2" class="w-24 h-24 sm:w-32 sm:h-32 anim-sway" style="animation-delay:0.25s;">${getCharSVG('elsa', true)}</div>
+            <div id="xmas-p-3" class="w-24 h-24 sm:w-32 sm:h-32 anim-sway" style="animation-delay:0.5s;">${getCharSVG('monster', true)}</div>
+            ${getXmasTreeSVG()}
+          </div>
+          <div class="h-5 bg-gradient-to-b from-amber-700 to-amber-900 border-t-2 border-amber-300/60 relative z-10 shadow-inner"></div>
+        `;
+      }
+    }
+
+    function switchPracticeSub(subKey) {
+      clearPracticeTimers();
+      APP.practice.sub = subKey;
+
+      const tabs = {
+        subA: document.getElementById('practice-tab-A'),
+        subB: document.getElementById('practice-tab-B'),
+        subC: document.getElementById('practice-tab-C')
+      };
+      ['subA', 'subB', 'subC'].forEach(k => {
+        const el = tabs[k];
+        if (!el) return;
+        const isHidden = el.classList.contains('hidden');
+        el.className = (k === subKey
+          ? 'px-4 py-1.5 rounded-full font-black text-sm sm:text-base transition-all bg-emerald-500 text-white shadow-sm cursor-pointer'
+          : 'px-4 py-1.5 rounded-full font-black text-sm sm:text-base transition-all text-slate-500 hover:text-slate-800 cursor-pointer')
+          + (isHidden ? ' hidden' : '');
+      });
+
+      resetPractice();
+    }
+
+    function resetPractice() {
+      clearPracticeTimers();
+      closeVictoryModal();
+      APP.practice.stars = 0;
+      APP.practice.stepCount = 0;
+      APP.practice.seqIndex = -1;
+      APP.practice.playerPos = 6;
+
+      const cardsPanel = document.getElementById('practice-cards-panel');
+      const starsWrap = document.getElementById('practice-stars-wrap');
+      const overlay = document.getElementById('practice-prompt-overlay');
+      if (overlay) overlay.classList.add('hidden');
+
+      renderPracticeStars();
+
+      const isCardSequenceMode = (APP.theme === 'sports' && APP.practice.sub === 'subB')
+                              || (APP.theme === 'christmas');
+
+      if (isCardSequenceMode) {
+        cardsPanel.classList.remove('hidden');
+        starsWrap.classList.add('hidden');
+        const titleEl = document.getElementById('practice-cards-title');
+        if (APP.theme === 'sports') {
+          titleEl.textContent = '🎵 三格節奏加油棒（跟著亮起來的圖卡一起做）：';
+        } else if (APP.practice.sub === 'subA') {
+          titleEl.textContent = '🎵 身體節奏暖身（拍手 ＋ 跺腳）：';
+        } else if (APP.practice.sub === 'subB') {
+          titleEl.textContent = '🔺 三角鐵控拍暖身（練習敲擊與握住消音）：';
+        } else {
+          titleEl.textContent = '🦶 獨奏手腳併用暖身（坐姿跺腳 ＋ 敲三角鐵）：';
+        }
+        buildPracticeSequenceCards();
+        setPracticeMainButton('▶️', '點亮下一格（空白鍵）', 'from-indigo-500 to-sky-500 border-indigo-600 text-white');
+      } else {
+        cardsPanel.classList.add('hidden');
+        starsWrap.classList.remove('hidden');
+        const runner = document.getElementById('practice-runner');
+        if (runner) runner.style.left = '6%';
+        const t = setTimeout(() => triggerPracticePromptCard(), 450);
+        APP.practice.timers.push(t);
+      }
+    }
+
+    function renderPracticeStars() {
+      const wrap = document.getElementById('practice-stars');
+      let html = '';
+      for (let i = 0; i < APP.practice.maxStars; i++) {
+        html += i < APP.practice.stars
+          ? '<span class="anim-pop inline-block">⭐</span>'
+          : '<span class="opacity-25 grayscale">⭐</span>';
+      }
+      wrap.innerHTML = html;
+    }
+
+    function setPracticeMainButton(emoji, text, colorClasses) {
+      const btn = document.getElementById('practice-main-btn');
+      btn.className = `btn-switch flex-1 max-w-xl bg-gradient-to-b ${colorClasses} font-black text-xl sm:text-2xl py-3.5 px-6 rounded-full flex items-center justify-center gap-3 cursor-pointer`;
+      document.getElementById('practice-btn-emoji').textContent = emoji;
+      document.getElementById('practice-btn-text').textContent = text;
+    }
+
+    function triggerPracticePromptCard() {
+      APP.practice.stepCount++;
+      const isQuiet = APP.practice.stepCount === 2;
+      APP.practice.promptType = isQuiet ? 'quiet' : 'cheer';
+
+      const overlay = document.getElementById('practice-prompt-overlay');
+      const card = document.getElementById('practice-prompt-card');
+      if (!overlay || !card) return;
+
+      overlay.classList.remove('hidden');
+      if (isQuiet) {
+        AudioEngine.playQuietCue();
+        card.className = 'anim-pop rounded-[2rem] border-[6px] border-white p-5 sm:p-7 text-center shadow-2xl max-w-md w-full bg-gradient-to-b from-rose-500 to-red-600 text-white';
+        card.innerHTML = `
+          <div class="bg-white text-rose-600 font-black text-base sm:text-lg px-4 py-1 rounded-full inline-block mb-2">🔴 紅燈停看聽！</div>
+          <div class="text-6xl sm:text-7xl my-1">🤫</div>
+          <div class="text-4xl sm:text-5xl font-black tracking-widest">噓——安靜</div>
+        `;
+        setPracticeMainButton('🤫', '有乖乖安靜！繼續比賽（空白鍵）', 'from-rose-500 to-red-600 border-rose-700 text-white');
+      } else {
+        AudioEngine.playSimpleTone(587.33, 'sine', 0.14, 0.25, 0);
+        AudioEngine.playSimpleTone(880, 'sine', 0.22, 0.25, 0.1);
+        card.className = 'anim-pop rounded-[2rem] border-[6px] border-white p-5 sm:p-7 text-center shadow-2xl max-w-md w-full bg-gradient-to-b from-emerald-400 to-green-600 text-white';
+        card.innerHTML = `
+          <div class="bg-white text-emerald-700 font-black text-base sm:text-lg px-4 py-1 rounded-full inline-block mb-2">🟢 看到綠燈！大家一起喊：</div>
+          <div class="text-6xl sm:text-7xl my-1 animate-bounce">📣</div>
+          <div class="text-4xl sm:text-5xl font-black tracking-widest">加－油！</div>
+        `;
+        setPracticeMainButton('📣', '喊出「加油！」成功（空白鍵）', 'from-emerald-400 to-emerald-500 border-emerald-600 text-white');
+      }
+    }
+
+    function getPracticeSeqData() {
+      if (APP.theme === 'sports') {
+        return [
+          { emoji: '👏', label: '拍手', sfx: () => AudioEngine.playClap() },
+          { emoji: '👏', label: '拍手', sfx: () => AudioEngine.playClap() },
+          { emoji: '📣', label: '加－油！', sfx: () => AudioEngine.playCheerVoice() }
+        ];
+      }
+      if (APP.practice.sub === 'subB') {
+        return [
+          { emoji: '🔺', label: '敲三角鐵', sfx: () => AudioEngine.playTriangle() },
+          { emoji: '🔺', label: '敲三角鐵', sfx: () => AudioEngine.playTriangle() },
+          { emoji: '🔺', label: '敲三角鐵', sfx: () => AudioEngine.playTriangle() },
+          { emoji: '🤫', label: '握住消音', sfx: () => AudioEngine.playQuietCue() }
+        ];
+      }
+      if (APP.practice.sub === 'subC') {
+        return [
+          { emoji: '🦶', label: '跺腳', sfx: () => AudioEngine.playStomp() },
+          { emoji: '🦶', label: '跺腳', sfx: () => AudioEngine.playStomp() },
+          { emoji: '🔺', label: '敲三角鐵', sfx: () => AudioEngine.playTriangle() },
+          { emoji: '🤫', label: '休息', sfx: () => AudioEngine.playQuietCue() }
+        ];
+      }
+      return [
+        { emoji: '👏', label: '拍手', sfx: () => AudioEngine.playClap() },
+        { emoji: '👏', label: '拍手', sfx: () => AudioEngine.playClap() },
+        { emoji: '🦶', label: '跺腳', sfx: () => AudioEngine.playStomp() },
+        { emoji: '🤫', label: '休息', sfx: () => AudioEngine.playQuietCue() }
+      ];
+    }
+
+    function buildPracticeSequenceCards() {
+      const items = getPracticeSeqData();
+      const grid = document.getElementById('practice-cards-grid');
+      grid.className = `grid ${items.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'} gap-3 sm:gap-4 max-w-4xl mx-auto`;
+      grid.innerHTML = items.map((item, idx) => `
+        <div id="pcard-${idx}" onclick="activatePracticeCard(${idx})" class="bg-gradient-to-b from-white to-slate-50 border-2 border-slate-200/90 rounded-[1.8rem] p-3.5 sm:p-4 flex flex-col items-center justify-center cursor-pointer transition-all hover:-translate-y-1 hover:shadow-md shadow-sm">
+          <span class="bg-indigo-50 text-indigo-700 font-black text-xs px-3 py-0.5 rounded-full mb-1.5">第 ${idx + 1} 拍</span>
+          <div class="text-5xl sm:text-6xl my-1 drop-shadow-sm">${item.emoji}</div>
+          <span class="font-black text-lg sm:text-xl text-slate-700">${item.label}</span>
+        </div>
+      `).join('');
+    }
+
+    function activatePracticeCard(idx) {
+      const items = getPracticeSeqData();
+      items.forEach((_, i) => {
+        const el = document.getElementById(`pcard-${i}`);
+        if (el) el.classList.remove('card-active');
+      });
+      const target = document.getElementById(`pcard-${idx}`);
+      if (target) target.classList.add('card-active');
+
+      if (items[idx] && items[idx].sfx) {
+        items[idx].sfx();
+      }
+
+      // 角色小跳動回饋
+      if (APP.theme === 'sports') {
+        const runner = document.getElementById('practice-runner');
+        const avatar = document.getElementById('practice-avatar');
+        if (runner && avatar) {
+          APP.practice.playerPos = Math.min(76, APP.practice.playerPos + 8);
+          if (APP.practice.playerPos >= 76) APP.practice.playerPos = 10;
+          runner.style.left = `${APP.practice.playerPos}%`;
+          avatar.classList.remove('anim-dash');
+          void avatar.offsetWidth;
+          avatar.classList.add('anim-dash');
+        }
+      } else {
+        ['xmas-p-1', 'xmas-p-2', 'xmas-p-3'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.classList.remove('anim-dash');
+            void el.offsetWidth;
+            el.classList.add('anim-dash');
+          }
+        });
+      }
+    }
+
+    function setPracticeAutoSpeed(speed) {
+      APP.practice.autoSpeed = speed;
+      document.getElementById('p-speed-slow').className = speed === 'slow'
+        ? 'px-3 py-1 rounded-full bg-indigo-600 text-white cursor-pointer'
+        : 'px-3 py-1 rounded-full text-slate-500 hover:text-slate-800 cursor-pointer';
+      document.getElementById('p-speed-normal').className = speed === 'normal'
+        ? 'px-3 py-1 rounded-full bg-indigo-600 text-white cursor-pointer'
+        : 'px-3 py-1 rounded-full text-slate-500 hover:text-slate-800 cursor-pointer';
+    }
+
+    function playPracticeAutoDemo() {
+      clearPracticeTimers();
+      AudioEngine.unlock();
+      const items = getPracticeSeqData();
+      const gap = APP.practice.autoSpeed === 'slow' ? 950 : 650;
+
+      items.forEach((_, idx) => {
+        const t = setTimeout(() => {
+          APP.practice.seqIndex = idx;
+          activatePracticeCard(idx);
+        }, idx * gap);
+        APP.practice.timers.push(t);
+      });
+
+      const endT = setTimeout(() => {
+        items.forEach((_, i) => {
+          const el = document.getElementById(`pcard-${i}`);
+          if (el) el.classList.remove('card-active');
+        });
+        APP.practice.seqIndex = -1;
+      }, items.length * gap + 400);
+      APP.practice.timers.push(endT);
+    }
+
+    function handlePracticeMainAction() {
+      AudioEngine.unlock();
+      const isCardSequenceMode = (APP.theme === 'sports' && APP.practice.sub === 'subB')
+                              || (APP.theme === 'christmas');
+
+      if (isCardSequenceMode) {
+        const items = getPracticeSeqData();
+        APP.practice.seqIndex = (APP.practice.seqIndex + 1) % items.length;
+        activatePracticeCard(APP.practice.seqIndex);
+        return;
+      }
+
+      // 運動會紅綠燈模式處理
+      if (APP.practice.promptType === 'none') return;
+      const curType = APP.practice.promptType;
+      APP.practice.promptType = 'none';
+      clearPracticeTimers();
+
+      const overlay = document.getElementById('practice-prompt-overlay');
+      const runner = document.getElementById('practice-runner');
+      const avatar = document.getElementById('practice-avatar');
+      const bubble = document.getElementById('practice-bubble');
+      if (overlay) overlay.classList.add('hidden');
+
+      if (curType === 'quiet') {
+        AudioEngine.playSimpleTone(659.25, 'triangle', 0.18, 0.25, 0);
+        if (bubble) {
+          bubble.textContent = '👍 好棒！有忍住不喊聲！';
+          bubble.classList.remove('hidden');
+        }
+        APP.practice.playerPos += 8;
+        if (runner) runner.style.left = `${APP.practice.playerPos}%`;
+        const t = setTimeout(() => triggerPracticePromptCard(), 1100);
+        APP.practice.timers.push(t);
+        return;
+      }
+
+      // 喊加油成功衝刺
+      AudioEngine.playCheerVoice();
+      APP.practice.stars++;
+      renderPracticeStars();
+      APP.practice.playerPos = Math.min(76, 12 + APP.practice.stars * 21);
+      if (runner) runner.style.left = `${APP.practice.playerPos}%`;
+      if (avatar) {
+        avatar.classList.remove('anim-dash');
+        void avatar.offsetWidth;
+        avatar.classList.add('anim-dash');
+      }
+      if (bubble) {
+        bubble.textContent = '⚡ 加油衝刺！！';
+        bubble.classList.remove('hidden');
+      }
+
+      const t = setTimeout(() => {
+        if (APP.practice.stars >= APP.practice.maxStars) {
+          showVictoryModal('🏆', '運動會應援大成功！', '全班小朋友看燈號喊加油超級整齊喔！');
+        } else {
+          triggerPracticePromptCard();
+        }
+      }, 1150);
+      APP.practice.timers.push(t);
+    }
+
+    /* =========================================================================
+       8. 模式二：太鼓達人節奏挑戰頁完整引擎
+       ========================================================================= */
+    function initTaikoView() {
+      const sportsPicker = document.getElementById('taiko-sports-char-picker');
+      const xmasPicker = document.getElementById('taiko-xmas-chart-picker');
+
+      if (APP.theme === 'sports') {
+        sportsPicker.classList.remove('hidden');
+        xmasPicker.classList.add('hidden');
+      } else {
+        sportsPicker.classList.add('hidden');
+        xmasPicker.classList.remove('hidden');
+      }
+
+      renderTaikoStage();
+      updateTaikoButtonsAndLegend();
+      resetTaiko();
+    }
+
+    function renderTaikoStage() {
+      const stage = document.getElementById('taiko-stage');
+      if (APP.theme === 'sports') {
+        stage.className = 'relative w-full rounded-[2.2rem] border-4 border-white shadow-xl overflow-hidden h-44 sm:h-52 flex flex-col justify-between bg-sky-200';
+        stage.innerHTML = `
+          <div class="relative h-20 sm:h-24 w-full overflow-hidden">
+            ${getSportsSceneDecorSVG()}
+            <div class="absolute top-2.5 left-4 bg-white/90 text-rose-600 font-black text-xs px-3.5 py-1 rounded-full shadow-sm">🚩 運動會太鼓應援賽</div>
+          </div>
+          <div class="relative flex-1 bg-gradient-to-b from-[#EA580C] to-[#DC2626] border-t-4 border-white/90 flex items-center px-4 track-dash shadow-inner">
+            <div class="finish-checker absolute top-0 bottom-0 right-10 sm:right-16 w-6 border-x-2 border-white z-10 shadow"></div>
+            <div id="taiko-runner" class="absolute transition-all duration-300 ease-out z-20" style="left: ${APP.taiko.runnerPos}%;">
+              <div id="taiko-avatar" class="w-24 h-24 sm:w-28 sm:h-28 anim-run">${getCharSVG(APP.char, false)}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        stage.className = 'relative w-full rounded-[2.2rem] border-4 border-white shadow-xl overflow-hidden h-44 sm:h-52 flex flex-col justify-between bg-gradient-to-b from-[#1E1B4B] via-[#1E293B] to-[#0F172A]';
+        let snowHTML = '';
+        for (let i = 0; i < 18; i++) {
+          const sz = 4 + (i % 3) * 2.5;
+          snowHTML += `<span class="snow-dot" style="width:${sz}px; height:${sz}px; left:${(i * 5.8) % 98}%; animation-duration:${4.2 + (i % 3)}s; animation-delay:${(i * 0.35) % 3}s;"></span>`;
+        }
+        stage.innerHTML = `
+          ${snowHTML}
+          ${getXmasFairyLightsSVG()}
+          <div class="relative z-10 flex justify-between items-center px-5 pt-8 pointer-events-none">
+            <span class="bg-white/15 backdrop-blur text-amber-200 border border-white/20 font-black text-xs sm:text-sm px-3.5 py-1 rounded-full">
+              🎄 聖誕音樂會大合奏
+            </span>
+          </div>
+          <div class="relative z-10 flex-1 flex items-end justify-center gap-3 sm:gap-8 pb-1.5 px-4">
+            ${getXmasTreeSVG()}
+            <div id="taiko-xmas-1" class="w-24 h-24 sm:w-28 sm:h-28 anim-sway">${getCharSVG('peppa', true)}</div>
+            <div id="taiko-xmas-2" class="w-24 h-24 sm:w-28 sm:h-28 anim-sway" style="animation-delay:0.25s;">${getCharSVG('elsa', true)}</div>
+            <div id="taiko-xmas-3" class="w-24 h-24 sm:w-28 sm:h-28 anim-sway" style="animation-delay:0.5s;">${getCharSVG('monster', true)}</div>
+            ${getXmasTreeSVG()}
+          </div>
+          <div class="h-4 bg-gradient-to-b from-amber-700 to-amber-900 border-t-2 border-amber-300/60 relative z-10"></div>
+        `;
+      }
+    }
+
+    function selectXmasChart(chartKey) {
+      APP.xmasChart = chartKey;
+      const chartBtns = {
+        body:     { el: document.getElementById('xmas-chart-body'),     active: 'bg-rose-500 text-white shadow-sm' },
+        solo:     { el: document.getElementById('xmas-chart-solo'),     active: 'bg-emerald-500 text-white shadow-sm' },
+        ensemble: { el: document.getElementById('xmas-chart-ensemble'), active: 'bg-indigo-500 text-white shadow-sm' }
+      };
+      Object.keys(chartBtns).forEach(k => {
+        const { el, active } = chartBtns[k];
+        if (!el) return;
+        el.className = k === chartKey
+          ? `px-3.5 py-1.5 rounded-full font-black text-xs sm:text-sm ${active} cursor-pointer`
+          : 'px-3.5 py-1.5 rounded-full font-black text-xs sm:text-sm text-slate-600 hover:bg-white cursor-pointer';
+      });
+      updateTaikoButtonsAndLegend();
+      resetTaiko();
+    }
+
+    function updateTaikoButtonsAndLegend() {
+      const legend = document.getElementById('taiko-legend');
+      const leftBtn = document.getElementById('btn-hit-left');
+      const rightBtn = document.getElementById('btn-hit-right');
+
+      if (APP.theme === 'sports') {
+        legend.innerHTML = `
+          <span class="bg-rose-500/90 px-3.5 py-1 rounded-full">👏 拍手</span>
+          <span class="bg-amber-400 text-slate-900 px-3.5 py-1 rounded-full">📣 加油！</span>
+        `;
+        leftBtn.className = 'btn-switch col-span-6 sm:col-span-4 bg-gradient-to-b from-rose-400 to-rose-500 text-white font-black text-lg sm:text-2xl py-3.5 px-3 rounded-full flex items-center justify-center gap-2 cursor-pointer';
+        document.getElementById('hit-left-emoji').textContent = '👏';
+        document.getElementById('hit-left-label').textContent = '拍手 (F)';
+
+        rightBtn.className = 'btn-switch col-span-6 sm:col-span-4 bg-gradient-to-b from-amber-300 to-amber-400 text-slate-900 font-black text-lg sm:text-2xl py-3.5 px-3 rounded-full flex items-center justify-center gap-2 cursor-pointer';
+        document.getElementById('hit-right-emoji').textContent = '📣';
+        document.getElementById('hit-right-label').textContent = '加油！(J)';
+      } else if (APP.xmasChart === 'body') {
+        legend.innerHTML = `
+          <span class="bg-rose-500/90 px-3.5 py-1 rounded-full">👏 拍手</span>
+          <span class="bg-sky-500/90 px-3.5 py-1 rounded-full">🦶 跺腳</span>
+        `;
+        leftBtn.className = 'btn-switch col-span-6 sm:col-span-4 bg-gradient-to-b from-rose-400 to-rose-500 text-white font-black text-lg sm:text-2xl py-3.5 px-3 rounded-full flex items-center justify-center gap-2 cursor-pointer';
+        document.getElementById('hit-left-emoji').textContent = '👏';
+        document.getElementById('hit-left-label').textContent = '拍手 (F)';
+
+        rightBtn.className = 'btn-switch col-span-6 sm:col-span-4 bg-gradient-to-b from-sky-400 to-blue-500 text-white font-black text-lg sm:text-2xl py-3.5 px-3 rounded-full flex items-center justify-center gap-2 cursor-pointer';
+        document.getElementById('hit-right-emoji').textContent = '🦶';
+        document.getElementById('hit-right-label').textContent = '跺腳 (J)';
+      } else if (APP.xmasChart === 'solo') {
+        legend.innerHTML = `
+          <span class="bg-emerald-500/90 px-3.5 py-1 rounded-full">🔺 敲三角鐵</span>
+          <span class="bg-sky-500/90 px-3.5 py-1 rounded-full">🦶 跺腳（下肢受限可改點頭）</span>
+        `;
+        leftBtn.className = 'btn-switch col-span-6 sm:col-span-4 bg-gradient-to-b from-emerald-400 to-teal-500 text-white font-black text-lg sm:text-2xl py-3.5 px-3 rounded-full flex items-center justify-center gap-2 cursor-pointer';
+        document.getElementById('hit-left-emoji').textContent = '🔺';
+        document.getElementById('hit-left-label').textContent = '敲三角鐵 (F)';
+
+        rightBtn.className = 'btn-switch col-span-6 sm:col-span-4 bg-gradient-to-b from-sky-400 to-blue-500 text-white font-black text-lg sm:text-2xl py-3.5 px-3 rounded-full flex items-center justify-center gap-2 cursor-pointer';
+        document.getElementById('hit-right-emoji').textContent = '🦶';
+        document.getElementById('hit-right-label').textContent = '跺腳 (J)';
+      } else {
+        legend.innerHTML = `
+          <span class="bg-rose-500/90 px-3.5 py-1 rounded-full">👏 拍手組</span>
+          <span class="bg-emerald-500/90 px-3.5 py-1 rounded-full">🔺 三角鐵組</span>
+        `;
+        leftBtn.className = 'btn-switch col-span-6 sm:col-span-4 bg-gradient-to-b from-rose-400 to-rose-500 text-white font-black text-lg sm:text-2xl py-3.5 px-3 rounded-full flex items-center justify-center gap-2 cursor-pointer';
+        document.getElementById('hit-left-emoji').textContent = '👏';
+        document.getElementById('hit-left-label').textContent = '拍手組 (F)';
+
+        rightBtn.className = 'btn-switch col-span-6 sm:col-span-4 bg-gradient-to-b from-emerald-400 to-teal-500 text-white font-black text-lg sm:text-2xl py-3.5 px-3 rounded-full flex items-center justify-center gap-2 cursor-pointer';
+        document.getElementById('hit-right-emoji').textContent = '🔺';
+        document.getElementById('hit-right-label').textContent = '三角鐵組 (J)';
+      }
+    }
+
+    function setTaikoSpeed(bpm) {
+      APP.taiko.bpm = bpm;
+      [66, 84, 104].forEach(val => {
+        const btn = document.getElementById(`tspeed-${val}`);
+        if (!btn) return;
+        btn.className = val === bpm
+          ? 'px-3 py-1 rounded-full bg-indigo-600 text-white shadow-sm cursor-pointer'
+          : 'px-3 py-1 rounded-full text-indigo-700 hover:bg-white cursor-pointer';
+      });
+    }
+
+    function toggleTaikoAuto() {
+      APP.taiko.autoAssist = !APP.taiko.autoAssist;
+      const btn = document.getElementById('btn-taiko-auto');
+      btn.textContent = APP.taiko.autoAssist ? '✨ 自動輔助：開' : '✨ 自動輔助：關';
+      btn.className = APP.taiko.autoAssist
+        ? 'btn-switch bg-emerald-500 text-white font-black px-3.5 py-1.5 rounded-full text-xs sm:text-sm cursor-pointer'
+        : 'btn-switch bg-slate-100 text-slate-600 font-black px-3.5 py-1.5 rounded-full text-xs sm:text-sm cursor-pointer';
+    }
+
+    function toggleTaikoLoop() {
+      APP.taiko.loopMode = !APP.taiko.loopMode;
+      const btn = document.getElementById('btn-taiko-loop');
+      btn.textContent = APP.taiko.loopMode ? '🔁 無限循環：開' : '🔁 無限循環：關';
+      btn.className = APP.taiko.loopMode
+        ? 'btn-switch bg-amber-400 text-slate-900 font-black px-3.5 py-1.5 rounded-full text-xs sm:text-sm cursor-pointer'
+        : 'btn-switch bg-slate-100 text-slate-600 font-black px-3.5 py-1.5 rounded-full text-xs sm:text-sm cursor-pointer';
+    }
+
+    function getActiveSongData() {
+      if (APP.theme === 'sports') {
+        return { melody: SPORTS_MELODY, bass: SPORTS_BASS, notes: SPORTS_NOTES, bgmStyle: 'sports' };
+      }
+      let notes = XMAS_NOTES_BODY;
+      if (APP.xmasChart === 'solo') notes = XMAS_NOTES_SOLO;
+      else if (APP.xmasChart === 'ensemble') notes = XMAS_NOTES_ENSEMBLE;
+      return {
+        melody: XMAS_MELODY,
+        bass: XMAS_BASS,
+        notes,
+        bgmStyle: 'christmas'
+      };
+    }
+
+    function resetTaiko() {
+      stopTaikoLoop();
+      closeVictoryModal();
+      APP.taiko.currentBeat = -2.5; // 預留 2.5 拍準備時間
+      APP.taiko.lastBgmBeat = -1;
+      APP.taiko.combo = 0;
+      APP.taiko.runnerPos = 6;
+
+      document.getElementById('taiko-combo').textContent = '0';
+      document.getElementById('taiko-progress-text').textContent = '進度：0 / 64 拍';
+      const runner = document.getElementById('taiko-runner');
+      if (runner) runner.style.left = '6%';
+
+      buildTaikoNotesDOM();
+      renderTaikoPositions();
+      updateTaikoPlayBtn();
+    }
+
+    function buildTaikoNotesDOM() {
+      const layer = document.getElementById('taiko-notes-layer');
+      layer.innerHTML = '';
+      const song = getActiveSongData();
+      APP.taiko.notes = [];
+
+      song.notes.forEach((type, beatIdx) => {
+        if (!type) return;
+        const st = NOTE_STYLE[type];
+        const el = document.createElement('div');
+        el.className = `note-orb absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-16 h-16 sm:w-20 sm:h-20 rounded-full border-[3.5px] flex flex-col items-center justify-center ${st.bg}`;
+        el.innerHTML = `
+          <span class="text-2xl sm:text-3xl leading-none drop-shadow-sm">${st.emoji}</span>
+          <span class="text-[11px] sm:text-xs font-black leading-tight mt-0.5">${st.label}</span>
+        `;
+        el.style.left = '120%';
+        layer.appendChild(el);
+        APP.taiko.notes.push({ beat: beatIdx, type, hit: false, el });
+      });
+    }
+
+    function toggleTaikoPlay() {
+      AudioEngine.unlock();
+      if (APP.taiko.isPlaying) {
+        stopTaikoLoop();
+      } else {
+        if (APP.taiko.currentBeat >= 65) {
+          resetTaiko();
+        }
+        APP.taiko.isPlaying = true;
+        APP.taiko.lastFrameTime = performance.now();
+        updateTaikoPlayBtn();
+        APP.taiko.rafId = requestAnimationFrame(taikoFrame);
+      }
+    }
+
+    function stopTaikoLoop() {
+      APP.taiko.isPlaying = false;
+      if (APP.taiko.rafId) {
+        cancelAnimationFrame(APP.taiko.rafId);
+        APP.taiko.rafId = null;
+      }
+      updateTaikoPlayBtn();
+    }
+
+    function updateTaikoPlayBtn() {
+      const btn = document.getElementById('btn-taiko-play');
+      if (!btn) return;
+      if (APP.taiko.isPlaying) {
+        btn.textContent = '⏸ 暫停一下 (空白鍵)';
+        btn.className = 'btn-switch col-span-12 sm:col-span-3 bg-gradient-to-b from-amber-300 to-amber-400 text-slate-900 font-black text-lg sm:text-xl py-3.5 px-4 rounded-full cursor-pointer';
+      } else {
+        btn.textContent = '▶ 開始播放 (空白鍵)';
+        btn.className = 'btn-switch col-span-12 sm:col-span-3 bg-gradient-to-b from-indigo-500 to-indigo-600 text-white font-black text-lg sm:text-xl py-3.5 px-4 rounded-full cursor-pointer';
+      }
+    }
+
+    function taikoFrame(now) {
+      if (!APP.taiko.isPlaying) return;
+      const dt = Math.min(0.1, (now - APP.taiko.lastFrameTime) / 1000);
+      APP.taiko.lastFrameTime = now;
+
+      const beatsPerSec = APP.taiko.bpm / 60;
+      APP.taiko.currentBeat += dt * beatsPerSec;
+
+      const song = getActiveSongData();
+      const intBeat = Math.floor(APP.taiko.currentBeat);
+
+      // 精準觸發每一拍的背景音樂
+      if (intBeat >= 0 && intBeat < 64 && intBeat !== APP.taiko.lastBgmBeat) {
+        APP.taiko.lastBgmBeat = intBeat;
+        AudioEngine.playBgmBeat(song.melody[intBeat], song.bass[intBeat], song.bgmStyle);
+        document.getElementById('taiko-progress-text').textContent = `進度：${intBeat + 1} / 64 拍`;
+      }
+
+      // 檢查自動輔助觸發
+      APP.taiko.notes.forEach(n => {
+        if (!n.hit && APP.taiko.autoAssist && APP.taiko.currentBeat >= n.beat) {
+          triggerTaikoNoteHit(n);
+        }
+      });
+
+      renderTaikoPositions();
+
+      // 結束或無限循環檢查
+      if (APP.taiko.currentBeat >= 65.5) {
+        if (APP.taiko.loopMode) {
+          APP.taiko.currentBeat = -1.5;
+          APP.taiko.lastBgmBeat = -1;
+          APP.taiko.notes.forEach(n => {
+            n.hit = false;
+            n.el.style.opacity = '1';
+            n.el.style.transform = 'translate(-50%, -50%) scale(1)';
+          });
+        } else {
+          stopTaikoLoop();
+          showVictoryModal(
+            APP.theme === 'sports' ? '🏆' : '🎄',
+            APP.theme === 'sports' ? '運動會應援大成功！' : '聖誕音樂會演奏成功！',
+            `全班一起完成了 64 拍節奏挑戰，累積 ${APP.taiko.combo} 連擊！`
+          );
+          return;
+        }
+      }
+
+      APP.taiko.rafId = requestAnimationFrame(taikoFrame);
+    }
+
+    function renderTaikoPositions() {
+      const targetPercent = 14;
+      const percentPerBeat = 19; // 每拍間距 19% 寬度，視野舒適好預期
+
+      APP.taiko.notes.forEach(n => {
+        const diff = n.beat - APP.taiko.currentBeat;
+        const leftPct = targetPercent + diff * percentPerBeat;
+        n.el.style.left = `${leftPct}%`;
+        if (leftPct < -12 || leftPct > 112) {
+          n.el.style.visibility = 'hidden';
+        } else {
+          n.el.style.visibility = 'visible';
+        }
+      });
+    }
+
+    function triggerTaikoNoteHit(noteObj) {
+      noteObj.hit = true;
+      const st = NOTE_STYLE[noteObj.type];
+      st.sfx();
+
+      // 音符命中消失動畫
+      noteObj.el.style.transition = 'transform 0.16s ease, opacity 0.16s ease';
+      noteObj.el.style.transform = 'translate(-50%, -50%) scale(1.45)';
+      noteObj.el.style.opacity = '0';
+
+      APP.taiko.combo++;
+      document.getElementById('taiko-combo').textContent = APP.taiko.combo;
+
+      flashTaikoTarget(st.color);
+      spawnJudgeText(st.emoji + ' 太棒了！', st.color);
+
+      // 舞台角色互動回饋
+      if (APP.theme === 'sports') {
+        APP.taiko.runnerPos = Math.min(78, 6 + (APP.taiko.currentBeat / 64) * 72);
+        const runner = document.getElementById('taiko-runner');
+        const avatar = document.getElementById('taiko-avatar');
+        if (runner) runner.style.left = `${APP.taiko.runnerPos}%`;
+        if (avatar) {
+          avatar.classList.remove('anim-dash');
+          void avatar.offsetWidth;
+          avatar.classList.add('anim-dash');
+        }
+      } else {
+        ['taiko-xmas-1', 'taiko-xmas-2', 'taiko-xmas-3'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.classList.remove('anim-dash');
+            void el.offsetWidth;
+            el.classList.add('anim-dash');
+          }
+        });
+      }
+    }
+
+    function manualTaikoHit(side) {
+      AudioEngine.unlock();
+      // 尋找判定圈附近尚未命中的音符（寬鬆判定 ±0.85 拍）
+      const candidate = APP.taiko.notes.find(n => !n.hit && Math.abs(n.beat - APP.taiko.currentBeat) <= 0.85);
+      if (candidate) {
+        triggerTaikoNoteHit(candidate);
+      } else {
+        // 即使沒有音符經過，按下按鈕仍播放對應真實音效給予即時回饋
+        if (APP.theme === 'sports') {
+          side === 'left' ? AudioEngine.playClap() : AudioEngine.playCheerVoice();
+        } else if (APP.xmasChart === 'body') {
+          side === 'left' ? AudioEngine.playClap() : AudioEngine.playStomp();
+        } else if (APP.xmasChart === 'solo') {
+          side === 'left' ? AudioEngine.playTriangle() : AudioEngine.playStomp();
+        } else {
+          side === 'left' ? AudioEngine.playClap() : AudioEngine.playTriangle();
+        }
+        flashTaikoTarget('#FBBF24');
+      }
+    }
+
+    function flashTaikoTarget(color) {
+      const target = document.getElementById('taiko-target');
+      const track = document.getElementById('taiko-track');
+      if (!target) return;
+      target.style.transform = 'translateX(-50%) scale(1.18)';
+      target.style.borderColor = color;
+      if (track) {
+        const ring = document.createElement('div');
+        ring.className = 'hit-ring';
+        ring.style.borderColor = color;
+        track.appendChild(ring);
+        setTimeout(() => ring.remove(), 460);
+      }
+      setTimeout(() => {
+        target.style.transform = 'translateX(-50%) scale(1)';
+        target.style.borderColor = 'rgba(252, 211, 77, 0.9)';
+      }, 130);
+    }
+
+    function spawnJudgeText(text, color) {
+      const track = document.getElementById('taiko-track');
+      if (!track) return;
+      const el = document.createElement('div');
+      el.className = 'judge-float font-black text-xl sm:text-2xl drop-shadow';
+      el.style.left = '14%';
+      el.style.top = '18%';
+      el.style.color = color;
+      el.textContent = text;
+      track.appendChild(el);
+      setTimeout(() => el.remove(), 760);
+    }
+
+    /* =========================================================================
+       9. 過關慶祝視窗控制
+       ========================================================================= */
+    function showVictoryModal(emoji, title, desc) {
+      AudioEngine.playVictory();
+      document.getElementById('victory-emoji').textContent = emoji;
+      document.getElementById('victory-title').textContent = title;
+      document.getElementById('victory-desc').textContent = desc;
+      document.getElementById('victory-modal').classList.remove('hidden');
+    }
+
+    function closeVictoryModal() {
+      document.getElementById('victory-modal').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       10. 全域鍵盤快捷鍵（空白鍵 / F / J / K / Enter / R）
+       ========================================================================= */
+    window.addEventListener('keydown', (e) => {
+      if (document.getElementById('view-app').classList.contains('hidden')) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (APP.mode === 'practice') {
+          handlePracticeMainAction();
+        } else {
+          toggleTaikoPlay();
+        }
+      } else if (e.key.toLowerCase() === 'f') {
+        if (APP.mode === 'taiko') manualTaikoHit('left');
+      } else if (e.key.toLowerCase() === 'j' || e.key.toLowerCase() === 'k' || e.key === 'Enter') {
+        if (APP.mode === 'taiko') {
+          if (e.key === 'Enter') e.preventDefault();
+          manualTaikoHit('right');
+        }
+      } else if (e.key.toLowerCase() === 'r') {
+        if (APP.mode === 'practice') resetPractice();
+        else resetTaiko();
+      }
+    });
+  </script>
+</body>
+</html>
